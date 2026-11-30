@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.2] - 2026-11-29
+
+### Fixed
+Some contexts will receive different values after upgrading, because these targeting rules were evaluated wrongly. Check your `in`, `notin`, `notequal`, `isnull` and `notnull` rules first.
+
+- Updated `zenmanage/zenmanage-php` dependency to `^5.2.2`, which fixes how context, segment and attribute targeting rules are evaluated: `in`, `notin` and multi-value `notequal` context and segment rules, negated rules on empty segments, exact identifier comparison in segment rules, and attribute `isnull`/`notnull`. Since `DirectClient` delegates directly to `FlagManager`, this carries the fixes through to Laravel. See zenmanage-php's changelog for each change. ([ZEN-2292](https://linear.app/zenmanage/issue/ZEN-2292))
+
 ## [5.3.0] - 2026-09-23
 
 ### Added
