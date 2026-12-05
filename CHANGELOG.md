@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.3] - 2026-12-04
+
+### Fixed
+Some contexts will receive different values after upgrading, because negated targeting rules are now the exact opposite of their positive form. Check your `notequal`, `notin`, `notcontains`, `notstartswith`, `notendswith` and `notregex` rules first.
+
+- Updated `zenmanage/zenmanage-php` dependency to `^5.2.3`, which changes how negated rules are evaluated: an attribute `notin` rule no longer matches when any value of the attribute is listed, negated attribute rules now match a context that doesn't have the attribute, and a context `notin` or `notequal` rule now matches when no target applies to the context's type. Since `DirectClient` delegates directly to `FlagManager`, this carries the changes through to Laravel. See zenmanage-php's changelog for each change. ([ZEN-2318](https://linear.app/zenmanage/issue/ZEN-2318))
+
 ## [5.3.2] - 2026-11-29
 
 ### Fixed
