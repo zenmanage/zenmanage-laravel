@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-09
+
+### Removed
+- Support for PHP 8.1 and Laravel 10. The package now requires PHP 8.2 or later, and `illuminate/support` and `illuminate/http` 11 or later. Laravel 10 needs `nesbot/carbon` 2.x, which has security advisories and no fixed release. Apps on PHP 8.1 or Laravel 10 stay on 5.3.3, and need to upgrade PHP and Laravel before they can take this release. ([ZEN-2580](https://linear.app/zenmanage/issue/ZEN-2580))
+
+### Security
+- Updated `zenmanage/zenmanage-php` dependency to `^5.3.0`, which stops sending your API key when the rules file is downloaded from the CDN. Only requests to the API carry it. ([ZEN-2540](https://linear.app/zenmanage/issue/ZEN-2540))
+
 ### Fixed
+- Updated `zenmanage/zenmanage-php` dependency to `^5.3.0`, which keeps the path on a custom API endpoint. With the endpoint set to `http://host/prefix`, rules and usage requests now go to `http://host/prefix/v1/...` instead of `http://host/v1/...`. If your endpoint has a path the SDK was ignoring, remove it or make sure that path serves the API before upgrading. ([ZEN-2537](https://linear.app/zenmanage/issue/ZEN-2537))
 - The webhook route now answers `503` with a JSON `message` when it can't reload the rules, instead of Laravel's exception page with a `500`. The old rules are still served, and Zenmanage retries the delivery as before. The failure is no longer reported as an unhandled exception in your app. ([ZEN-2553](https://linear.app/zenmanage/issue/ZEN-2553))
 
 ## [5.3.3] - 2026-12-04
