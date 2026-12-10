@@ -6,6 +6,7 @@ namespace Zenmanage\Laravel\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Zenmanage\Exception\ZenmanageException;
 use Zenmanage\Laravel\Contracts\Client;
 use Zenmanage\Laravel\Webhook\SignatureVerifier;
 
@@ -37,7 +38,12 @@ class WebhookController
             return new JsonResponse(['message' => 'Invalid signature.'], 401);
         }
 
-        $this->client->refreshRules();
+        try {
+            $this->client->refreshRules();
+        } catch (ZenmanageException) {
+            // The old rules are still served. Answer with an error so Zenmanage retries the delivery.
+            return new JsonResponse(['message' => 'Flag rules could not be refreshed.'], 503);
+        }
 
         return new JsonResponse(['message' => 'Flag rules refreshed.'], 200);
     }

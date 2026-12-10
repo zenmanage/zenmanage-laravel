@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Zenmanage\Exception\FetchRulesException;
 use Zenmanage\Laravel\Contracts\Client;
 use Zenmanage\Laravel\Http\Controllers\WebhookController;
 
@@ -74,6 +75,40 @@ class WebhookControllerTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['message' => 'Flag rules refreshed.'], $response->getData(true));
+    }
+
+    public function testReturns503WithAJsonMessageWhenTheRefreshFails(): void
+    {
+        $client = $this->createMock(Client::class);
+        $client->expects($this->once())->method('refreshRules')
+            ->willThrowException(new FetchRulesException('API answered 500'))
+        ;
+
+        $controller = new WebhookController($client, self::SECRET);
+        $request = Request::create('/zenmanage/webhook', 'POST', content: self::PAYLOAD, server: [
+            'HTTP_X_ZENMANAGE_SIGNATURE' => 'sha256='.hash_hmac('sha256', self::PAYLOAD, self::SECRET),
+        ]);
+
+        $response = $controller($request);
+
+        $this->assertSame(503, $response->getStatusCode());
+        $this->assertSame('application/json', $response->headers->get('Content-Type'));
+        $this->assertSame(['message' => 'Flag rules could not be refreshed.'], $response->getData(true));
+    }
+
+    public function testDoesNotHideErrorsThatAreNotZenmanageExceptions(): void
+    {
+        $client = $this->createMock(Client::class);
+        $client->method('refreshRules')->willThrowException(new LogicException('a bug'));
+
+        $controller = new WebhookController($client, self::SECRET);
+        $request = Request::create('/zenmanage/webhook', 'POST', content: self::PAYLOAD, server: [
+            'HTTP_X_ZENMANAGE_SIGNATURE' => 'sha256='.hash_hmac('sha256', self::PAYLOAD, self::SECRET),
+        ]);
+
+        $this->expectException(LogicException::class);
+
+        $controller($request);
     }
 
     public function testDoesNotRefreshRulesWhenSignatureIsInvalid(): void

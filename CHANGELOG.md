@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- The webhook route now answers `503` with a JSON `message` when it can't reload the rules, instead of Laravel's exception page with a `500`. The old rules are still served, and Zenmanage retries the delivery as before. The failure is no longer reported as an unhandled exception in your app. ([ZEN-2553](https://linear.app/zenmanage/issue/ZEN-2553))
+
 ## [5.3.3] - 2026-12-04
 
 ### Fixed
