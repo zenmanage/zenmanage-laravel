@@ -19,7 +19,7 @@ Add feature flags to your Laravel application in minutes. Control feature rollou
 composer require zenmanage/zenmanage-laravel
 ```
 
-**Requirements**: Laravel 11+, PHP 8.1+
+**Requirements**: Laravel 11+, PHP 8.2+
 
 ## Key Compatibility
 
