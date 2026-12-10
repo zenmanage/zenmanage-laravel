@@ -7,7 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [5.3.4] - 2026-12-09
+## [6.0.0] - 2026-12-09
+
+### Removed
+- Support for PHP 8.1 and Laravel 10. The package now requires PHP 8.2 or later, and `illuminate/support` and `illuminate/http` 11 or later. Laravel 10 needs `nesbot/carbon` 2.x, which has security advisories and no fixed release. Apps on PHP 8.1 or Laravel 10 stay on 5.3.3, and need to upgrade PHP and Laravel before they can take this release. ([ZEN-2580](https://linear.app/zenmanage/issue/ZEN-2580))
 
 ### Security
 - Updated `zenmanage/zenmanage-php` dependency to `^5.3.0`, which stops sending your API key when the rules file is downloaded from the CDN. Only requests to the API carry it. ([ZEN-2540](https://linear.app/zenmanage/issue/ZEN-2540))
