@@ -44,6 +44,8 @@ class ZenmanageServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../routes/webhook.php');
         }
 
+        $this->sendUsageReportsWhenWorkEnds();
+
         // Register the Zenmanage facade alias
         if (true === class_exists(AliasLoader::class)) {
             AliasLoader::getInstance()->alias(
@@ -90,6 +92,24 @@ class ZenmanageServiceProvider extends ServiceProvider
             $this->app->make(Contracts\Client::class),
             (string) (config('zenmanage.webhook.secret') ?? '')
         ));
+    }
+
+    /**
+     * The PHP SDK queues usage reports and sends them when the script ends. A queue worker or an Octane
+     * worker doesn't end after each piece of work, so send them between those.
+     */
+    private function sendUsageReportsWhenWorkEnds(): void
+    {
+        // Runs after the response has gone out, and at the end of each Artisan command and Octane request
+        $this->app->terminating(static function (): void {
+            Zenmanage::flushUsageReports();
+        });
+
+        // A queue worker raises this between jobs, so a slow send doesn't count against a job's timeout.
+        // Named as a string, because illuminate/queue is not a requirement of this package
+        $this->app->make('events')->listen('Illuminate\Queue\Events\Looping', static function (): void {
+            Zenmanage::flushUsageReports();
+        });
     }
 
     private function resolveLaravelSdkVersion(): ?string
