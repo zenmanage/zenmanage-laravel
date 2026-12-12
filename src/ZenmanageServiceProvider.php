@@ -113,7 +113,7 @@ class ZenmanageServiceProvider extends ServiceProvider
             ],
             static function (object $event): void {
                 // A job on the sync queue runs inside its caller, which must not wait for the reports
-                if (is_a($event->job ?? null, 'Illuminate\Queue\Jobs\SyncJob') === true) {
+                if (true === is_a($event->job ?? null, 'Illuminate\Queue\Jobs\SyncJob')) {
                     return;
                 }
 
