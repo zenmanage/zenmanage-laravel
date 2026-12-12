@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- A slow or failing usage report no longer delays `single()`, which could wait more than 30 seconds for it. Updated `zenmanage/zenmanage-php` dependency to `^5.4.0`, which queues usage reports and sends them later. This package sends the queue after the response has gone out, at the end of each Artisan command and Octane request, and after each queued job. A job on the `sync` queue waits for its caller to finish. ([ZEN-2546](https://linear.app/zenmanage/issue/ZEN-2546))
+- A slow or failing usage report no longer delays `single()`, which could wait more than 30 seconds for it. Updated `zenmanage/zenmanage-php` dependency to `^5.4.0`, which queues usage reports and sends them later. This package sends the queue after the response has gone out, at the end of each Artisan command and Octane request, and between a queue worker's jobs, so a slow send doesn't count against a job's timeout. ([ZEN-2546](https://linear.app/zenmanage/issue/ZEN-2546))
 
 ## [6.0.0] - 2026-12-09
 

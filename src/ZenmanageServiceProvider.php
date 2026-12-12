@@ -96,7 +96,7 @@ class ZenmanageServiceProvider extends ServiceProvider
 
     /**
      * The PHP SDK queues usage reports and sends them when the script ends. A queue worker or an Octane
-     * worker doesn't end after each piece of work, so send them when each one does.
+     * worker doesn't end after each piece of work, so send them between those.
      */
     private function sendUsageReportsWhenWorkEnds(): void
     {
@@ -105,21 +105,11 @@ class ZenmanageServiceProvider extends ServiceProvider
             Zenmanage::flushUsageReports();
         });
 
-        // Named as strings, because illuminate/queue is not a requirement of this package
-        $this->app->make('events')->listen(
-            [
-                'Illuminate\Queue\Events\JobProcessed',
-                'Illuminate\Queue\Events\JobExceptionOccurred',
-            ],
-            static function (object $event): void {
-                // A job on the sync queue runs inside its caller, which must not wait for the reports
-                if (true === is_a($event->job ?? null, 'Illuminate\Queue\Jobs\SyncJob')) {
-                    return;
-                }
-
-                Zenmanage::flushUsageReports();
-            }
-        );
+        // A queue worker raises this between jobs, so a slow send doesn't count against a job's timeout.
+        // Named as a string, because illuminate/queue is not a requirement of this package
+        $this->app->make('events')->listen('Illuminate\Queue\Events\Looping', static function (): void {
+            Zenmanage::flushUsageReports();
+        });
     }
 
     private function resolveLaravelSdkVersion(): ?string

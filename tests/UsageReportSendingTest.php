@@ -9,7 +9,6 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Zenmanage\Api\ApiClient;
 use Zenmanage\Laravel\ZenmanageServiceProvider;
@@ -29,21 +28,11 @@ class UsageReportSendingTest extends TestCase
 
     private MockHandler $api;
 
-    private object $syncJob;
-
     protected function setUp(): void
     {
-        // illuminate/queue is not installed here, and only the class name matters, so this stands in for it
-        $this->syncJob = new class {};
-        if (false === class_exists('Illuminate\Queue\Jobs\SyncJob', false)) {
-            class_alias($this->syncJob::class, 'Illuminate\Queue\Jobs\SyncJob');
-        }
-
         $events = $this->createStub(Dispatcher::class);
-        $events->method('listen')->willReturnCallback(function (array $names, Closure $listener): void {
-            foreach ($names as $name) {
-                $this->listeners[$name] = $listener;
-            }
+        $events->method('listen')->willReturnCallback(function (string $name, Closure $listener): void {
+            $this->listeners[$name] = $listener;
         });
 
         $app = $this->createStub(Application::class);
@@ -80,30 +69,20 @@ class UsageReportSendingTest extends TestCase
         $this->assertSame(0, $this->api->count());
     }
 
-    #[DataProvider('jobEvents')]
-    public function testQueuedReportsAreSentAfterAQueuedJob(string $event): void
+    public function testQueuedReportsAreSentBetweenAWorkersJobs(): void
     {
-        ($this->listeners[$event])((object) ['job' => new stdClass()]);
+        $this->assertSame(1, $this->api->count());
+
+        $result = ($this->listeners['Illuminate\Queue\Events\Looping'])();
 
         $this->assertSame(0, $this->api->count());
+        // Anything but null would stop the event, and false would pause the worker
+        $this->assertNull($result);
     }
 
-    #[DataProvider('jobEvents')]
-    public function testAJobOnTheSyncQueueDoesNotWaitForTheReports(string $event): void
+    public function testQueuedReportsAreNotSentInsideAJob(): void
     {
-        ($this->listeners[$event])((object) ['job' => $this->syncJob]);
-
-        $this->assertSame(1, $this->api->count());
-    }
-
-    /**
-     * @return array<string, array{string}>
-     */
-    public static function jobEvents(): array
-    {
-        return [
-            'processed' => ['Illuminate\Queue\Events\JobProcessed'],
-            'failed' => ['Illuminate\Queue\Events\JobExceptionOccurred'],
-        ];
+        // A job's timeout is still running when these are raised
+        $this->assertSame(['Illuminate\Queue\Events\Looping'], array_keys($this->listeners));
     }
 }

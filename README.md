@@ -399,7 +399,8 @@ Reporting never slows down or fails a flag check. Reports are queued, and the pa
 
 - after the response has gone out, for a web request
 - at the end of an Artisan command
-- after each queued job, and at the end of each Octane request
+- between a queue worker's jobs, so a slow send doesn't count against a job's timeout
+- at the end of each Octane request
 
 A long-running command of your own, such as a daemon, sends them itself between pieces of work:
 
