@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.1.1] - 2026-12-14
+
+### Fixed
+- A targeting rule with a comparer the SDK doesn't know no longer makes `single()` and `all()` throw. The rule never matches, negated or not, and later rules still apply. Updated `zenmanage/zenmanage-php` dependency to `^5.4.2`, which carries this and the two fixes below. ([ZEN-2588](https://linear.app/zenmanage/issue/ZEN-2588))
+- A flag with no `type`, or with no value to serve (no `target`, or a `target` of `[]`), is now treated as missing: `single()` serves your default and `all()` leaves it out. Before, it was served as an empty string, or taken to be a boolean. A running rollout on such a flag still serves the contexts in it. ([ZEN-2589](https://linear.app/zenmanage/issue/ZEN-2589))
+- A rollout percentage outside 0 to 100 no longer makes `single()` and `all()` throw. Below 0 includes nobody, and above 100 includes everyone with an identifier. ([ZEN-2590](https://linear.app/zenmanage/issue/ZEN-2590))
+
 ## [6.1.0] - 2026-12-12
 
 ### Fixed
