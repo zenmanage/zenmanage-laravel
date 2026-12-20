@@ -1,6 +1,6 @@
 {
     "name": "zenmanage/zenmanage-laravel",
-    "version": "6.1.1",
+    "version": "6.2.0",
     "description": "Zenmanage API SDK for Laravel",
     "type": "library",
     "license": "MIT",
