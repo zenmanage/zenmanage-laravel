@@ -45,7 +45,8 @@ class DirectClientHashedIdentifiersTest extends TestCase
     protected function tearDown(): void
     {
         if (null !== $this->cacheDirectory) {
-            foreach (glob($this->cacheDirectory.'/*') ?: [] as $file) {
+            $files = glob($this->cacheDirectory.'/*');
+            foreach (is_array($files) ? $files : [] as $file) {
                 unlink($file);
             }
             rmdir($this->cacheDirectory);
