@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Flags are matched correctly when the rules file lists the identifiers of its context and segment rules as digests. The file says so with an `identifier_hash` marker, and the Zenmanage API will send it to versions that can match it. This package takes the matching from `zenmanage/zenmanage-php` 5.5.0, which is now the minimum: it hashes the identifier of your context the same way and compares digests. Rules files without the marker work as before, and percentage rollouts still bucket on the raw identifier. Nothing in your code changes, and the webhook route and the cache settings work as before. ([ZEN-2257](https://linear.app/zenmanage/issue/ZEN-2257))
+
+### Changed
+- `zenmanage/zenmanage-php` 5.5.0 caches the rules under a new key, `zenmanage_rules_v2`. The first request after you upgrade downloads the rules once, because rules cached by an older release are not read. If you set `cache_backend` to `filesystem`, the old `zenmanage_rules` file stays in `cache_directory` until you delete it. ([ZEN-2257](https://linear.app/zenmanage/issue/ZEN-2257))
+
 ## [6.1.1] - 2026-12-14
 
 ### Fixed
