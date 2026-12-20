@@ -147,22 +147,26 @@ class DirectClientHashedIdentifiersTest extends TestCase
     {
         $cache = new InMemoryCache();
         $before = $this->file([$this->flag('context', 'equal', [['identifier' => self::USER_123, 'type' => 'user']])]);
-        // The same identifier under another salt, which the API chooses afresh when it rebuilds the file.
+        // A different identifier under another salt, which the API chooses afresh when it rebuilds the file.
         $after = $this->file(
-            [$this->flag('context', 'equal', [['identifier' => hash('sha256', self::OTHER_SALT.':user-123'), 'type' => 'user']])],
+            [$this->flag('context', 'equal', [['identifier' => hash('sha256', self::OTHER_SALT.':user-456'), 'type' => 'user']])],
             ['algorithm' => 'sha256', 'salt' => self::OTHER_SALT],
         );
 
         $api = new MockHandler([...$this->download($before), ...$this->download($after)]);
         $client = $this->clientFor($api, $cache);
-        $context = Context::single('user', 'user-123');
+        $old = Context::single('user', 'user-123');
+        $new = Context::single('user', 'user-456');
 
-        $this->assertSame('rule', $client->withContext($context)->single('mode')->asString());
+        $this->assertSame('rule', $client->withContext($old)->single('mode')->asString());
+        $this->assertSame('target', $client->withContext($new)->single('mode')->asString());
 
         // This is what `WebhookController` calls.
         $client->refreshRules();
 
-        $this->assertSame('rule', $client->withContext($context)->single('mode')->asString());
+        // The old identifier stops matching and the new one matches, which needs the new salt as well as the new rules.
+        $this->assertSame('target', $client->withContext($old)->single('mode')->asString());
+        $this->assertSame('rule', $client->withContext($new)->single('mode')->asString());
         $this->assertSame(0, $api->count());
     }
 
