@@ -82,7 +82,8 @@ class ZenmanageServiceProvider extends ServiceProvider
             }
 
             return new Zenmanage(
-                new Config(...$configArgs)
+                new Config(...$configArgs),
+                new Logging\RulesLogger()
             );
         });
 

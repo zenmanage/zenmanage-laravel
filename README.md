@@ -61,9 +61,9 @@ The only required configuration is the Environment Token (server key prefixed wi
 
 - `environment_token` - Your Zenmanage server key (`srv_...`) (required)
 - `cache_ttl` - Cache duration in seconds (default: 3600)
-- `cache_backend` - Cache strategy: 'memory' or 'filesystem' (default: 'memory')
+- `cache_backend` - Cache strategy: 'memory' or 'filesystem' (default: 'memory', see [Caching Rules](#caching-rules))
 - `cache_directory` - Directory for filesystem cache (optional)
-- `enable_usage_reporting` - Enable automatic usage tracking (default: false)
+- `enable_usage_reporting` - Enable automatic usage tracking (default: true)
 - `api_endpoint` - API endpoint URL (default: https://api.zenmanage.com)
 - `webhook.enabled` - Register the built-in webhook route (default: false, see [Webhooks](#webhooks))
 - `webhook.path` - Route path for the webhook endpoint (default: `zenmanage/webhook`)
@@ -77,7 +77,7 @@ The SDK client metadata is set automatically and is not configurable via environ
 ZENMANAGE_ENVIRONMENT_TOKEN=srv_sample
 ZENMANAGE_CACHE_BACKEND=filesystem
 ZENMANAGE_CACHE_TTL=3600
-ZENMANAGE_USAGE_REPORTING=false
+ZENMANAGE_ENABLE_USAGE_REPORTING=true
 ZENMANAGE_API_ENDPOINT=https://api.zenmanage.com
 ZENMANAGE_WEBHOOK_ENABLED=false
 ZENMANAGE_WEBHOOK_PATH=zenmanage/webhook
@@ -422,6 +422,48 @@ $context = Context::single('user', 'user-123');
 Zenmanage::reportUsage('flag-key', $context);
 ```
 
+## Caching Rules
+
+The first flag check loads the rules from the API, and the first one after `cache_ttl` loads them again. Where they are kept in between is up to `cache_backend`:
+
+| | `memory` (default) | `filesystem` |
+| --- | --- | --- |
+| How long the rules last under PHP-FPM | One request. Each request that checks a flag asks the API | `cache_ttl`, shared by all requests |
+| When a change reaches your app | With the next request | Within `cache_ttl`, or at once with the [webhook](#webhooks) |
+| When the API can't be reached | Every request asks the API, waits for it and serves your defaults | Flags keep the values they had. After a failed load, no request asks the API for 30 seconds |
+
+**Use `filesystem` in production**, so an outage doesn't change your flags or slow every request down:
+
+```env
+ZENMANAGE_CACHE_BACKEND=filesystem
+```
+
+The 30 seconds are `cache_ttl` if that is shorter. `refreshRules()` and the webhook don't wait. If there are no rules yet, you get your defaults.
+
+### Queue Workers and Octane
+
+A process that keeps running has the rules in memory with either backend, and loads them again after `cache_ttl`. A webhook or `refreshRules()` call refreshes one worker, the one that runs it, and the cache. The other workers follow when their own `cache_ttl` is over, or when you restart them.
+
+With a `cache_ttl` of 0, a worker keeps its rules until one of those calls reaches it or you restart it, and every PHP-FPM request that checks a flag asks the API.
+
+### What Your Log Shows
+
+Warnings and errors about the rules go to your app's log, through its default channel. When all is well, the package logs nothing. A load that fails because the API can't be reached leaves four entries:
+
+```
+WARNING: Failed to fetch rules, retrying
+WARNING: Failed to fetch rules, retrying
+ERROR: Failed to fetch rules
+WARNING: Failed to load rules, keeping the old rules: Failed to fetch rules from API after 3 attempts: ...
+```
+
+The last one says why, and if the old rules or your defaults are served. How often you get them in an outage depends on `cache_backend`:
+
+- `filesystem`: about every 30 seconds, from each request that was loading the rules at that moment
+- `memory`: from every PHP-FPM request that checks a flag, and about every 30 seconds from each queue or Octane worker
+
+A failed usage report is not logged.
+
 ## Refreshing Rules
 
 You can manually refresh the flag rules from the API:
@@ -431,6 +473,8 @@ use Zenmanage\Laravel\Facades\Zenmanage;
 
 Zenmanage::refreshRules();
 ```
+
+This throws a `Zenmanage\Exception\ZenmanageException` if the API can't be reached, and your flags keep the values they had. It also throws if the new rules can't be saved in the cache, because other requests then don't get them.
 
 ## Webhooks
 
@@ -449,7 +493,9 @@ To wire it up:
 2. Set `ZENMANAGE_WEBHOOK_ENABLED=true` and `ZENMANAGE_WEBHOOK_SECRET` in your `.env`.
 3. In your Zenmanage dashboard, create an environment webhook pointing at `https://your-app.com/zenmanage/webhook`, and copy its signing secret (prefixed `whsec_`) into `ZENMANAGE_WEBHOOK_SECRET`.
 
-On every verified request, the endpoint calls the same `refreshRules()` used above, so your app picks up flag changes immediately instead of on the next cache expiry.
+On every verified request, the endpoint calls the same `refreshRules()` used above, so your app picks up flag changes immediately instead of on the next cache expiry. If that fails, it answers with a 503 and Zenmanage delivers the webhook again.
+
+Under PHP-FPM, set `cache_backend` to `filesystem`. With `memory` there is nothing to refresh, because each request loads the rules anyway. The files are on one server, so if your app runs on several, the others follow at their own `cache_ttl`. The same goes for [queue workers and Octane](#queue-workers-and-octane).
 
 > **Note:** The webhook route is registered on its own, outside `routes/web.php`, so it isn't part of Laravel's `web` middleware group (and its CSRF protection) by default. If your application applies CSRF verification globally, exclude the webhook path explicitly:
 >
@@ -485,14 +531,6 @@ public function test_new_feature_for_beta_users()
 
     // Your test code
 }
-```
-
-Or use `::fake()` to disable actual API calls:
-
-```php
-Zenmanage::fake();
-
-// Now calls to Zenmanage won't hit the real API
 ```
 
 ## Contributing

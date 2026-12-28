@@ -41,7 +41,8 @@ class WebhookController
         try {
             $this->client->refreshRules();
         } catch (ZenmanageException) {
-            // The old rules are still served. Answer with an error so Zenmanage retries the delivery.
+            // The API can't be reached, or the cache can't be written. Either way other requests still get the old rules,
+            // so answer with an error for Zenmanage to retry the delivery.
             return new JsonResponse(['message' => 'Flag rules could not be refreshed.'], 503);
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Zenmanage\Laravel\Contracts;
 
 use Zenmanage\Exception\EvaluationException;
+use Zenmanage\Exception\ZenmanageException;
 use Zenmanage\Flags\Context\Context;
 use Zenmanage\Flags\DefaultsCollection;
 use Zenmanage\Flags\Flag;
@@ -20,7 +21,7 @@ interface Client
     /**
      * Set the evaluation context for flag matching.
      *
-     * Returns a new instance to maintain immutability.
+     * Returns a new instance to maintain immutability. It shares the rules with this one.
      *
      * @param Context $context The context containing user/organization/custom attributes
      *
@@ -31,7 +32,7 @@ interface Client
     /**
      * Set default values for flags when they are not found.
      *
-     * Returns a new instance to maintain immutability.
+     * Returns a new instance to maintain immutability. It shares the rules with this one.
      *
      * @param DefaultsCollection $defaults Collection of flag key => default value pairs
      *
@@ -71,7 +72,10 @@ interface Client
     /**
      * Refresh flag rules from the API.
      *
-     * Forces a fresh fetch of rules from the Zenmanage API and updates the cache.
+     * Forces a fresh fetch of rules from the Zenmanage API and updates the cache. Every client in this process gets the
+     * new rules. If the fetch fails, flags keep the values they had.
+     *
+     * @throws ZenmanageException If the rules can't be fetched, or can't be saved for other requests
      */
     public function refreshRules(): void;
 }
