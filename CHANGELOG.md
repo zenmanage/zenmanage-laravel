@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-The behavior of loading and caching below comes with `zenmanage/zenmanage-php` 5.6.0.
+## [6.3.0] - 2026-12-28
+
+The behavior of loading and caching below comes with `zenmanage/zenmanage-php` 5.6.0, which is now the minimum.
 
 ### Added
 - Warnings and errors about the rules now go to your app's log, through its default channel. Before, an app served its defaults in an outage and nothing said so. A load that fails leaves up to four entries, one of them an error, and the last says why it failed and if the old rules or your defaults are served. If you get alerts from your log, expect one in an outage. Everything else the SDK logs, such as a usage report that failed, stays out, so an app whose rules load gets no new entries. The README has a "What Your Log Shows" section. ([ZEN-2333](https://linear.app/zenmanage/issue/ZEN-2333))

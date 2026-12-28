@@ -40,7 +40,6 @@ class RulesLoadingTest extends TestCase
 
     public function testTheWebhookDoesNotWaitAfterAFailedLoad(): void
     {
-        $this->needsAnSdkThatWaits();
         $client = $this->client();
 
         $this->apiFails();
@@ -54,7 +53,6 @@ class RulesLoadingTest extends TestCase
 
     public function testAFailedWebhookKeepsTheOldRulesUntilTheWaitIsOver(): void
     {
-        $this->needsAnSdkThatWaits();
         $client = $this->client(cacheTtl: 1);
 
         $this->apiServes('old');
@@ -85,7 +83,6 @@ class RulesLoadingTest extends TestCase
 
     public function testAWorkerLoadsTheRulesAgainAfterTheCacheTtl(): void
     {
-        $this->needsAnSdkThatWaits();
         $client = $this->client(cacheTtl: 1);
 
         $this->apiServes('old');
@@ -100,7 +97,6 @@ class RulesLoadingTest extends TestCase
 
     public function testARefreshReachesTheCopiesOfAClient(): void
     {
-        $this->needsAnSdkThatWaits();
         $client = $this->client();
         $copy = $client->withContext(Context::single('user', 'user-123'));
 
@@ -111,17 +107,6 @@ class RulesLoadingTest extends TestCase
         $this->apiServes('new');
         $client->refreshRules();
         $this->assertSame('new', $copy->single('mode')->asString());
-    }
-
-    /**
-     * The first zenmanage-php release after 5.5.0 waits after a failed load, loads the rules again after the cache TTL,
-     * and has copies share them.
-     */
-    private function needsAnSdkThatWaits(): void
-    {
-        if (false === class_exists('Zenmanage\Flags\RuleStore')) {
-            $this->markTestSkipped('The installed zenmanage-php is 5.5.0 or older, which keeps the rules it has and does not wait after a failed load.');
-        }
     }
 
     private function client(?CacheInterface $cache = null, int $cacheTtl = 3600): DirectClient
