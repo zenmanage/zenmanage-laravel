@@ -20,7 +20,8 @@ return [
     |
     | How long (in seconds) to use feature flag rules before they are loaded
     | again. Default is 3600 (1 hour). Queue workers and Octane apps load them
-    | again after this time too.
+    | again after this time too. With 0, they keep the rules until a refresh or
+    | a restart, and every PHP-FPM request asks the API.
     |
     */
     'cache_ttl' => env('ZENMANAGE_CACHE_TTL', 3600),

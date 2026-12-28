@@ -179,7 +179,9 @@ class RulesLoggerTest extends TestCase
 
             public function log($level, string|\Stringable $message, array $context = []): void
             {
-                ($this->record)(is_string($level) ? $level : '', (string) $message, $context);
+                if (true === is_string($level)) {
+                    ($this->record)($level, (string) $message, $context);
+                }
             }
         };
     }

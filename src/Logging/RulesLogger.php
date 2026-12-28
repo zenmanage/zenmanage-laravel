@@ -36,7 +36,12 @@ final class RulesLogger extends AbstractLogger
         try {
             // Looked up for each message: Octane gives each request an app of its own, and a test can replace the log
             $app = Facade::getFacadeApplication();
-            $log = true === $app?->bound('log') ? $app->make('log') : null;
+
+            if (true !== $app?->bound('log')) {
+                return;
+            }
+
+            $log = $app->make('log');
 
             if ($log instanceof LoggerInterface) {
                 $log->log($level, $message, $context);

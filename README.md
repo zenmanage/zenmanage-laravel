@@ -444,6 +444,8 @@ The 30 seconds are `cache_ttl` if that is shorter. `refreshRules()` and the webh
 
 A process that keeps running has the rules in memory with either backend, and loads them again after `cache_ttl`. A webhook or `refreshRules()` call refreshes one worker, the one that runs it, and the cache. The other workers follow when their own `cache_ttl` is over, or when you restart them.
 
+With a `cache_ttl` of 0, a worker keeps its rules until one of those calls reaches it or you restart it, and every PHP-FPM request that checks a flag asks the API.
+
 ### What Your Log Shows
 
 Warnings and errors about the rules go to your app's log, through its default channel. When all is well, the package logs nothing. A load that fails because the API can't be reached leaves four entries:
