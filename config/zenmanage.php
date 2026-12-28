@@ -18,7 +18,9 @@ return [
     | Cache TTL
     |--------------------------------------------------------------------------
     |
-    | How long (in seconds) to cache feature flag rules. Default is 3600 (1 hour).
+    | How long (in seconds) to use feature flag rules before they are loaded
+    | again. Default is 3600 (1 hour). Queue workers and Octane apps load them
+    | again after this time too.
     |
     */
     'cache_ttl' => env('ZENMANAGE_CACHE_TTL', 3600),
@@ -28,10 +30,15 @@ return [
     | Cache Backend
     |--------------------------------------------------------------------------
     |
-    | The caching strategy to use. Options: 'memory', 'filesystem', 'null'
-    | - memory: In-memory cache (default, per-request)
-    | - filesystem: Cache to disk (recommended for production)
-    | - null: No caching
+    | Where the rules are kept. Options: 'memory', 'filesystem', 'null'
+    | - memory: In the PHP process (default). Under PHP-FPM that is for one
+    |   request, so while the API can't be reached, every request asks it, waits
+    |   for it, serves your defaults and logs a warning.
+    | - filesystem: On disk, where requests share them (recommended for
+    |   production). While the API can't be reached, flags keep their values, and
+    |   after each failed load no request asks for 30 seconds. In return, a change
+    |   reaches your app within the cache TTL, or at once with the webhook below.
+    | - null: Nowhere, for testing
     |
     */
     'cache_backend' => env('ZENMANAGE_CACHE_BACKEND', 'memory'),
@@ -77,6 +84,10 @@ return [
     | waiting for the cache TTL to lapse. Disabled by default — set `enabled`
     | to true and configure a webhook in your Zenmanage dashboard pointing at
     | this app's `path` to turn it on.
+    |
+    | Under PHP-FPM this needs the 'filesystem' cache. Under Octane and in queue
+    | workers it refreshes the worker that gets the call, and the cache. The
+    | other workers follow when their own cache TTL is over.
     |
     | `secret` should match the signing secret shown when you create the
     | webhook (prefixed `whsec_`) so incoming requests can be verified via

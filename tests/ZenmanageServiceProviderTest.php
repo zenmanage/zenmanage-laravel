@@ -3,11 +3,24 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Zenmanage\Laravel\Contracts\Client;
 use Zenmanage\Laravel\Services\DirectClient;
 use Zenmanage\Laravel\ZenmanageServiceProvider;
+use Zenmanage\Zenmanage;
+
+if (false === function_exists('config')) {
+    /**
+     * This helper is part of laravel/framework, which is not installed here. Nothing answers at the endpoint it gives.
+     */
+    function config(string $key): mixed
+    {
+        return 'zenmanage' === $key ? ['environment_token' => 'srv_test', 'api_endpoint' => 'http://127.0.0.1:1'] : null;
+    }
+}
 
 /**
  * @internal
@@ -103,5 +116,33 @@ class ZenmanageServiceProviderTest extends TestCase
         $this->assertIsString($providerContents);
         $this->assertStringContainsString('Http\Controllers\WebhookController::class', $providerContents);
         $this->assertStringContainsString("config('zenmanage.webhook.secret')", $providerContents);
+    }
+
+    public function testAFailedLoadIsInTheAppsLog(): void
+    {
+        $singletons = [];
+        $app = $this->createStub(Application::class);
+        $app->method('singleton')->willReturnCallback(static function (string $abstract, Closure $concrete) use (&$singletons): void {
+            $singletons[$abstract] = $concrete;
+        });
+        (new ZenmanageServiceProvider($app))->register();
+        $client = $singletons[Zenmanage::class]();
+
+        $messages = [];
+        $log = $this->createStub(LoggerInterface::class);
+        $log->method('log')->willReturnCallback(static function (string $level, string $message) use (&$messages): void {
+            $messages[] = $message;
+        });
+        $app->method('bound')->willReturn(true);
+        $app->method('make')->willReturn($log);
+        Facade::setFacadeApplication($app);
+
+        try {
+            $client->flags()->all();
+        } finally {
+            Facade::setFacadeApplication(null);
+        }
+
+        $this->assertNotSame([], preg_grep('/^Failed to load rules/', $messages));
     }
 }

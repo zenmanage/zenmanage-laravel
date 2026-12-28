@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+The behavior of loading and caching below comes with `zenmanage/zenmanage-php` 5.6.0.
+
+### Added
+- Warnings and errors about the rules now go to your app's log, through its default channel. Before, an app served its defaults in an outage and nothing said so. A load that fails leaves up to four entries, one of them an error, and the last says why it failed and if the old rules or your defaults are served. If you get alerts from your log, expect one in an outage. Everything else the SDK logs, such as a usage report that failed, stays out, so an app whose rules load gets no new entries. The README has a "What Your Log Shows" section. ([ZEN-2333](https://linear.app/zenmanage/issue/ZEN-2333))
+
+### Changed
+- Queue workers and Octane apps load the rules again after `cache_ttl`, which is an hour unless you set it. Before, they kept the rules they started with until you called `refreshRules()`, the webhook reached that worker, or it restarted. With a `cache_ttl` of 0 they still do. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- Clients share the rules. A refresh now also reaches a client you got from `withContext()` or `withDefaults()` before it, so a job that holds on to one can see a flag change. If it needs the same value from start to end, read the flag once and keep the value. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- The PHP SDK caches the rules under a new key, `zenmanage_rules_v3`, and notes a failed load under `zenmanage_rules_wait`. The first request after you upgrade downloads the rules once, because rules cached by an older release are not read. If you set `cache_backend` to `filesystem`, the old file stays in `cache_directory` until you delete it. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- `single()` for a flag without a default throws as before when there are no rules, and its message now says why they failed to load. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+
+### Fixed
+- An outage of the API no longer makes every flag check ask it again, up to three times, and wait for it. After a failed load, no flag check asks for 30 seconds, or for `cache_ttl` if that is shorter. The webhook and `refreshRules()` still ask at once. Between requests this needs `cache_backend` set to `filesystem`. With the default, `memory`, every PHP-FPM request in an outage still asks the API once, waits for it and serves your defaults. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- With the `filesystem` cache, flags keep their values in an outage that is longer than `cache_ttl`. Before, they went to your defaults. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- A request that was still loading the rules when the webhook refreshed them no longer puts the old ones back in the cache, where they stayed for up to `cache_ttl`. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- A request that reads the `filesystem` cache while another one writes it no longer gets half a file. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+
 ## [6.2.0] - 2026-12-20
 
 ### Added
