@@ -23,6 +23,7 @@ The behavior of loading and caching below comes with `zenmanage/zenmanage-php` 5
 - With the `filesystem` cache, flags keep their values in an outage that is longer than `cache_ttl`. Before, they went to your defaults. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
 - A request that was still loading the rules when the webhook refreshed them no longer puts the old ones back in the cache, where they stayed for up to `cache_ttl`. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
 - A request that reads the `filesystem` cache while another one writes it no longer gets half a file. ([ZEN-1760](https://linear.app/zenmanage/issue/ZEN-1760))
+- The README named a setting that does nothing, `ZENMANAGE_USAGE_REPORTING`. To turn usage reports off, set `ZENMANAGE_ENABLE_USAGE_REPORTING=false`. They are on by default, which the README had wrong too. It also no longer mentions `Zenmanage::fake()`, which never existed. ([ZEN-2788](https://linear.app/zenmanage/issue/ZEN-2788))
 
 ## [6.2.0] - 2026-12-20
 

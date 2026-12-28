@@ -63,7 +63,7 @@ The only required configuration is the Environment Token (server key prefixed wi
 - `cache_ttl` - Cache duration in seconds (default: 3600)
 - `cache_backend` - Cache strategy: 'memory' or 'filesystem' (default: 'memory', see [Caching Rules](#caching-rules))
 - `cache_directory` - Directory for filesystem cache (optional)
-- `enable_usage_reporting` - Enable automatic usage tracking (default: false)
+- `enable_usage_reporting` - Enable automatic usage tracking (default: true)
 - `api_endpoint` - API endpoint URL (default: https://api.zenmanage.com)
 - `webhook.enabled` - Register the built-in webhook route (default: false, see [Webhooks](#webhooks))
 - `webhook.path` - Route path for the webhook endpoint (default: `zenmanage/webhook`)
@@ -77,7 +77,7 @@ The SDK client metadata is set automatically and is not configurable via environ
 ZENMANAGE_ENVIRONMENT_TOKEN=srv_sample
 ZENMANAGE_CACHE_BACKEND=filesystem
 ZENMANAGE_CACHE_TTL=3600
-ZENMANAGE_USAGE_REPORTING=false
+ZENMANAGE_ENABLE_USAGE_REPORTING=true
 ZENMANAGE_API_ENDPOINT=https://api.zenmanage.com
 ZENMANAGE_WEBHOOK_ENABLED=false
 ZENMANAGE_WEBHOOK_PATH=zenmanage/webhook
@@ -531,14 +531,6 @@ public function test_new_feature_for_beta_users()
 
     // Your test code
 }
-```
-
-Or use `::fake()` to disable actual API calls:
-
-```php
-Zenmanage::fake();
-
-// Now calls to Zenmanage won't hit the real API
 ```
 
 ## Contributing
