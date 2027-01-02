@@ -53,6 +53,11 @@ class DirectClient implements Client
     }
 
     /**
+     * Get all available feature flags.
+     *
+     * The call itself reports no usage. With zenmanage-php 5.7.0 or later, each flag reports it when its value is first
+     * read. Returning the flags as JSON doesn't read them.
+     *
      * @return Flag[]
      */
     public function all(): array
@@ -63,12 +68,13 @@ class DirectClient implements Client
     /**
      * Report that a flag was evaluated.
      *
-     * @param string       $key     The flag key that was evaluated
-     * @param null|Context $context Optional context for tracking
+     * @param string       $key          The flag key that was evaluated
+     * @param null|Context $context      Optional context for tracking
+     * @param mixed        $defaultValue Optional default your code falls back to for this flag
      */
-    public function reportUsage(string $key, ?Context $context = null): void
+    public function reportUsage(string $key, ?Context $context = null, mixed $defaultValue = null): void
     {
-        $this->flagManager->reportUsage($key, $context);
+        $this->flagManager->reportUsage($key, $context, $defaultValue);
     }
 
     /**

@@ -19,7 +19,7 @@ use Zenmanage\Laravel\Contracts\Client;
  * @method static Client                  withContext(\Zenmanage\Flags\Context\Context $context)
  * @method static Client                  withDefaults(\Zenmanage\Flags\DefaultsCollection $defaults)
  * @method static \Zenmanage\Flags\Flag[] all()
- * @method static void                    reportUsage(string $key, ?\Zenmanage\Flags\Context\Context $context = null)
+ * @method static void                    reportUsage(string $key, ?\Zenmanage\Flags\Context\Context $context = null, mixed $defaultValue = null)
  * @method static \Zenmanage\Flags\Flag   single(string $key, mixed $default = null)
  * @method static void                    refreshRules()
  *

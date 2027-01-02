@@ -395,6 +395,8 @@ $jsonValue = $flag->asJson();
 
 When your application uses a feature flag, it can notify Zenmanage of the usage. This helps Zenmanage determine which flags are active and which may have been abandoned. Note that `single()` automatically reports usage, so you typically don't need to call this manually.
 
+With `zenmanage/zenmanage-php` 5.7.0 or later, `all()` reports too, but only for the flags you use: each flag it returns is reported the first time you read its value, with `isEnabled()`, `getValue()` or one of the `as` methods. Calling `all()`, or returning its flags as JSON, reports nothing.
+
 Reporting never slows down or fails a flag check. Reports are queued, and the package sends them for you:
 
 - after the response has gone out, for a web request
@@ -420,6 +422,9 @@ Zenmanage::reportUsage('flag-key');
 // Report with context
 $context = Context::single('user', 'user-123');
 Zenmanage::reportUsage('flag-key', $context);
+
+// Report with the default your code falls back to
+Zenmanage::reportUsage('flag-key', $context, false);
 ```
 
 ## Caching Rules

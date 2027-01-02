@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **With `zenmanage/zenmanage-php` 5.7.0 or later, a flag from `Zenmanage::all()` reports usage the first time its value is read.** Before, flags read through `all()` were never reported. Returning the flags of `all()` as JSON reports nothing. Code that reads the value of every flag marks every flag as used. The reports go out with the others, after the response or between a worker's jobs. ([ZEN-2346](https://linear.app/zenmanage/issue/ZEN-2346))
+
+### Fixed
+- `Zenmanage::reportUsage()` takes your default value as a third argument and sends it with the report, as the PHP SDK does. Before, the package had no way to pass it. The `Client` contract keeps its two arguments, so your own implementations of it still work. ([ZEN-2346](https://linear.app/zenmanage/issue/ZEN-2346))
+
 ## [6.3.0] - 2026-12-28
 
 The behavior of loading and caching below comes with `zenmanage/zenmanage-php` 5.6.0, which is now the minimum.
