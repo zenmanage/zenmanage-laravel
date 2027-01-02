@@ -54,7 +54,7 @@ class DirectClientLazyUsageTest extends TestCase
 
     public function testAFlagFromAllReportsOnceWhenItsValueIsRead(): void
     {
-        if (version_compare((string) InstalledVersions::getVersion('zenmanage/zenmanage-php'), '5.7', '<')) {
+        if (-1 === version_compare((string) InstalledVersions::getVersion('zenmanage/zenmanage-php'), '5.7')) {
             $this->markTestSkipped('Needs zenmanage-php 5.7.0');
         }
 
